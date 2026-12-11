@@ -11,18 +11,19 @@ const IMAGE10 = '/kofe/monkfruit.webp'
 const CUP = '/kofe/cup.webp'
 const PACKSHOT = '/kofe/kofebox.webp'
 
-/* the posters come in two flat backdrops — #4e2826 espresso and #f7f1e4
-   cream — so alternating them turns the join into a deliberate rhythm
-   instead of a seam to hide. */
 const WALL = [
   { src: '/photos/v2/newKofePoster.webp', alt: 'Kofé Spanish Latte — naturally sweetened, 25g x 5 sachets' },
   { src: '/photos/v2/newKofe4.webp', alt: 'Kofé sachets — dairy-free, with prebiotics and probiotics' },
+  { src: '/photos/kofeWallpaper.webp', alt: 'Kofé Spanish Latte in a yellow cup surrounded by coffee beans' },
+  { src: '/kofe2-poster.webp', alt: 'Coffee pouring into a glass cup' },
   { src: '/photos/v2/newKofe2.webp', alt: 'Kofé Spanish Latte — goodbye sugar, hello energy' },
+  { src: '/photos/v2/newKofeing.webp', alt: 'Spanish Latte ingredient guide with a Kofé sachet and cup' },
+  { src: '/photos/v2/newKofe.webp', alt: 'Two Kofé Spanish Latte boxes on a dark espresso backdrop' },
   { src: '/photos/v2/newKofe3.webp', alt: 'Kofé Spanish Latte boxes, 25g x 5 sachets' },
 ]
 const WALL_TICKER = ['Arabica Coffee', 'MCT Oil', 'Monk Fruit', 'Coconut Milk', 'Prebiotics', 'Probiotics', 'Stevia', 'Chicory Inulin']
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAppStore } from '@/stores/useAppStore'
 import { BELIBELI_PRODUCTS, belibeliProductUrl } from '@/lib/belibeli'
@@ -95,9 +96,7 @@ const css = `
   opacity:0;transition:opacity .5s ease 1.9s}
 .gd-root.on .gd-more{opacity:1}
 
-/* ================= the wall =================
-   full-bleed espresso stage. the belt holds the set twice and travels
-   exactly -50%, so the loop lands on an identical frame. */
+/* ================= the wall ================= */
 .gd-wall{position:relative;background:#2a1a0e;padding:clamp(58px,9vh,110px) 0 0;overflow:hidden}
 .gd-wall-head{max-width:1180px;margin:0 auto clamp(30px,5vh,56px);padding:0 clamp(16px,4vw,48px);
   display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(14px,3vw,40px)}
@@ -107,11 +106,12 @@ const css = `
 .gd-wall .scr{font-family:"Caveat",cursive;font-weight:700;font-size:clamp(20px,2.6vw,32px);color:var(--gold);margin-top:.1em}
 .gd-wall-lead{max-width:30ch;text-align:right;text-wrap:pretty;font-size:clamp(13px,1.4vw,16px);line-height:1.65;color:rgba(243,233,215,.72)}
 
-.gd-wall-belt-wrap{position:relative;width:100%;overflow:hidden;height:clamp(320px,60vh,640px)}
-.gd-wall-belt{display:flex;height:100%;width:max-content;will-change:transform;animation:gd-wall-slide 48s linear infinite}
-.gd-wall-belt img{height:100%;width:auto;aspect-ratio:4/5;object-fit:cover;display:block;flex:0 0 auto}
+.gd-wall-belt-wrap{position:relative;width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  height:clamp(320px,60vh,640px);cursor:grab;user-select:none}
+.gd-wall-belt-wrap:active{cursor:grabbing}
+.gd-wall-belt{display:flex;height:100%;width:max-content}
+.gd-wall-belt img{height:100%;width:auto;min-width:25vw;aspect-ratio:4/5;object-fit:cover;display:block;flex:0 0 auto}
 @keyframes gd-wall-slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-.gd-wall-belt-wrap:hover .gd-wall-belt{animation-play-state:paused}
 
 .gd-wall-ticker{position:relative;background:var(--gold);overflow:hidden;padding:clamp(11px,1.7vh,17px) 0}
 .gd-wall-ticker-belt{display:flex;width:max-content;animation:gd-wall-slide 32s linear infinite reverse}
@@ -125,13 +125,10 @@ const css = `
   .gd-wall-head{flex-direction:column;align-items:flex-start;gap:8px}
   .gd-wall-lead{text-align:left;max-width:none}
   .gd-wall-belt-wrap{height:clamp(300px,50vh,440px)}
-  .gd-wall-belt{animation-duration:36s}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .gd-wall-belt,.gd-wall-ticker-belt{animation:none}
-  .gd-wall-belt-wrap{overflow-x:auto;scroll-snap-type:x mandatory}
-  .gd-wall-belt img{scroll-snap-align:center}
+  .gd-wall-ticker-belt{animation:none}
 }
 
 /* ================= 2-box bundle ================= */
@@ -139,14 +136,14 @@ const css = `
   padding:clamp(50px,8vh,90px) 24px;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 26%,var(--cream-lt) 0%,var(--cream) 52%,#e6d6bb 100%)}
 .gd-outro .k{font-family:"Anton",sans-serif;font-size:clamp(10px,1.3vw,13px);letter-spacing:.4em;text-transform:uppercase;color:var(--tx-kick)}
-.gd-outro h3{font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(30px,4.6vw,58px);line-height:.96;color:var(--esp);margin:.14em 0 .1em}
+.gd-outro h3{font-family:"Caveat",cursive;font-weight:700;font-size:clamp(34px,4.6vw,58px);line-height:1.05;color:var(--esp);margin:.14em 0 .1em}
 .gd-outro .sub{font-family:"Caveat",cursive;font-weight:700;font-size:clamp(19px,2.4vw,30px);color:var(--gold)}
 .gd-packs{position:relative;margin:clamp(18px,3.5vh,38px) 0 clamp(12px,2.4vh,26px);height:clamp(220px,34vh,380px);
   width:min(92vw,620px);display:flex;align-items:flex-end;justify-content:center}
 .gd-packs img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 26px 32px rgba(20,10,4,.3))}
 .gd-packs .p1{transform:rotate(-7deg) translateX(12%)}
 .gd-packs .p2{transform:rotate(6deg) translateX(-12%) translateY(-3%)}
-.gd-outro .price{font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(42px,7vw,76px);color:var(--esp);
+.gd-outro .price{font-family:"Caveat",cursive;font-weight:700;font-size:clamp(42px,7vw,76px);color:var(--esp);
   border-bottom:5px solid var(--yellow);display:inline-block;padding:0 .14em .02em}
 .gd-outro .price .per{font-family:"Caveat",cursive;font-weight:700;font-size:clamp(18px,2.4vw,28px);color:var(--tx-kick);margin-left:10px}
 .gd-outro .scr{margin-top:14px;font-family:"Caveat",cursive;font-weight:700;font-size:clamp(24px,4vw,44px);color:var(--gold)}
@@ -194,6 +191,95 @@ const css = `
   .gd-center img{animation:none}
 }
 `
+
+function PosterMarquee({ active }: { active: boolean }) {
+  const viewport = useRef<HTMLDivElement>(null)
+  const resumeAt = useRef(0)
+  const mouseDrag = useRef<{ left: number; x: number } | null>(null)
+  const pause = () => { resumeAt.current = Infinity }
+  const resumeSoon = () => { resumeAt.current = performance.now() + 700 }
+
+  useEffect(() => {
+    const row = viewport.current
+    if (!active || !row) return
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mobile = window.matchMedia('(max-width: 780px)')
+    // Start on the middle copy so the first swipe can go either way.
+    let position = row.scrollWidth / 3
+    row.scrollLeft = position
+    resumeAt.current = 0
+    let previousTime = 0
+    let frame = 0
+    const advance = (now: number) => {
+      const elapsed = previousTime ? Math.min(now - previousTime, 50) : 0
+      previousTime = now
+      const width = row.scrollWidth / 3
+      if (now < resumeAt.current) {
+        position = row.scrollLeft
+      } else if (width > 0) {
+        const duration = WALL.length * (mobile.matches ? 9000 : 12000)
+        position = width + (position + width * elapsed / duration) % width
+        row.scrollLeft = position
+      }
+      frame = requestAnimationFrame(advance)
+    }
+    let visible = false
+    const updatePlayback = () => {
+      cancelAnimationFrame(frame)
+      previousTime = 0
+      position = row.scrollLeft
+      if (visible && !reduceMotion.matches) frame = requestAnimationFrame(advance)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      updatePlayback()
+    })
+    observer.observe(row)
+    reduceMotion.addEventListener('change', updatePlayback)
+    return () => {
+      observer.disconnect()
+      reduceMotion.removeEventListener('change', updatePlayback)
+      cancelAnimationFrame(frame)
+      mouseDrag.current = null
+    }
+  }, [active])
+
+  return (
+    <div ref={viewport} className="gd-wall-belt-wrap" data-lenis-prevent-horizontal=""
+      role="region" aria-label="Kofé posters" tabIndex={active ? 0 : -1}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') pause() }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse' && !mouseDrag.current) resumeSoon() }}
+      onTouchStart={pause} onTouchEnd={resumeSoon} onTouchCancel={resumeSoon}
+      onWheel={resumeSoon} onKeyDown={resumeSoon}
+      onScroll={() => {
+        // Wait for native swipe momentum to settle before taking over.
+        if (Number.isFinite(resumeAt.current) && performance.now() < resumeAt.current) resumeSoon()
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return
+        mouseDrag.current = { left: event.currentTarget.scrollLeft, x: event.clientX }
+        event.currentTarget.setPointerCapture(event.pointerId)
+        pause()
+      }}
+      onPointerMove={(event) => {
+        const drag = mouseDrag.current
+        if (drag) event.currentTarget.scrollLeft = drag.left + drag.x - event.clientX
+      }}
+      onLostPointerCapture={() => {
+        if (!mouseDrag.current) return
+        mouseDrag.current = null
+        resumeSoon()
+      }}
+    >
+      <div className="gd-wall-belt">
+        {[0, 1, 2].map((copy) => WALL.map((poster) => (
+          <img key={`${copy}-${poster.src}`} src={poster.src} alt={copy === 1 ? poster.alt : ''}
+            draggable={false} loading="lazy" decoding="async" />
+        )))}
+      </div>
+    </div>
+  )
+}
 
 export default function KofeBoard() {
   const { uplinecode } = useParams<{ uplinecode: string }>()
@@ -282,17 +368,7 @@ export default function KofeBoard() {
           </p>
         </div>
 
-        <div className="gd-wall-belt-wrap">
-          <div className="gd-wall-belt">
-            {WALL.map((poster) => (
-              <img key={poster.src} src={poster.src} alt={poster.alt} loading="lazy" decoding="async" />
-            ))}
-            {/* the duplicate set is what the -50% loop lands on */}
-            {WALL.map((poster) => (
-              <img key={`${poster.src}-loop`} src={poster.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-            ))}
-          </div>
-        </div>
+        <PosterMarquee active={activeProduct === 'kofe'} />
 
         <div className="gd-wall-ticker" aria-hidden="true">
           <div className="gd-wall-ticker-belt">

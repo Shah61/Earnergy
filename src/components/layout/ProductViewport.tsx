@@ -17,6 +17,23 @@ export function ProductViewport({ children }: ProductViewportProps) {
   const isFirstRender = useRef(true)
 
   useLayoutEffect(() => {
+    const color = activeProduct === 'kofe' ? '#F5C518' : '#74C157'
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!
+    const originalTheme = theme.content
+    const root = document.documentElement
+    const originalBackground = root.style.backgroundColor
+    const originalBodyBackground = document.body.style.backgroundColor
+    theme.content = color
+    root.style.backgroundColor = color
+    document.body.style.backgroundColor = color
+    return () => {
+      theme.content = originalTheme
+      root.style.backgroundColor = originalBackground
+      document.body.style.backgroundColor = originalBodyBackground
+    }
+  }, [activeProduct])
+
+  useLayoutEffect(() => {
     const content = contentRef.current
     const kofe = kofeRef.current
     if (!content || !kofe) return
